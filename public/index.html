@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>WipeTracker — вайпы и карты официальных серверов Rust (Rustafied, Rustoria, Facepunch)</title>
+    <meta
+      name="description"
+      content="Трекер официальных серверов Rust: дата следующего вайпа, тип сервера (ежемесячный, двухнедельный, еженедельный), карта текущего вайпа, seed, размер, онлайн и connect-команда. Rustafied, Rustoria, Rusty Moose, Rusticated, Rustopia, Facepunch."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WipeTracker — вайпы и карты официальных серверов Rust" />
+    <meta
+      property="og:description"
+      content="Когда вайпнет твой сервер и на какой карте вы играете: Rustafied, Rustoria, Rusty Moose, Rusticated, Rustopia и Facepunch в одном трекере."
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("wipetracker:theme") === "light") {
+            document.documentElement.dataset.theme = "light";
+          }
+        } catch (e) {}
+        // Telegram WebApp SDK грузим только при запуске внутри Telegram
+        var inTelegram = false;
+        try {
+          inTelegram = /tgWebApp/i.test(location.hash) || /telegram/i.test(document.referrer);
+        } catch (e) {}
+        if (!inTelegram) return;
+        window.__WT_TG_EXPECTED = true;
+        var s = document.createElement("script");
+        s.src = "https://telegram.org/js/telegram-web-app.js";
+        s.async = false;
+        s.onload = function () {
+          window.__WT_TG_LOADED = true;
+          window.dispatchEvent(new Event("wt:telegram-ready"));
+        };
+        document.head.appendChild(s);
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css?v=2.9.0" />
+  </head>
+  <body data-page="official" id="top">
+    <!-- ============================================================ -->
+    <!--  SVG sprite                                                  -->
+    <!-- ============================================================ -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-logo" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+        <path d="M20 4.2v5h-5" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 5 6v5.2c0 4.2 2.8 7.5 7 9.8 4.2-2.3 7-5.6 7-9.8V6l-7-3Z" />
+        <path d="m9.2 12 2 2 3.8-4" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 2.5 14 9l6.5 2-6.5 2L12 19.5 10 13l-6.5-2L10 9l2-6.5Z" />
+      </symbol>
+      <symbol id="i-telegram" viewBox="0 0 24 24">
+        <path d="M21.4 4.4 3.1 11.5l5.4 2 2 5.7 3.1-4 4.6 3.3 3.2-14.1Z" />
+        <path d="m8.5 13.5 9.4-6.3-7.4 7.3" />
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <path d="M12 15V4M8 8l4-4 4 4" />
+        <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5.2" />
+        <circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-8.5 8.5" />
+        <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m4.5 12.5 5 5 10-11" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.2 2" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+        <path d="M3.5 10h17M8 3v4M16 3v4" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.4" />
+        <path d="M2.8 19a6.2 6.2 0 0 1 12.4 0" />
+        <path d="M16 5.2A3.3 3.3 0 0 1 16 11M18 19a6.2 6.2 0 0 0-2-4.4" />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z" />
+      </symbol>
+      <symbol id="i-map" viewBox="0 0 24 24">
+        <path d="m3 6.2 6-3 6 3 6-3v14.6l-6 3-6-3-6 3V6.2Z" />
+        <path d="M9 3.2v14.6M15 6.2v14.6" />
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="6.5" rx="2" />
+        <rect x="4" y="13.5" width="16" height="6.5" rx="2" />
+        <path d="M8 7.25h.01M8 16.75h.01M12 7.25h4M12 16.75h4" />
+      </symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24">
+        <path d="M12 3c1 3.2 4.5 4.7 4.5 9a4.5 4.5 0 0 1-9 0c0-1.5.6-2.7 1.6-3.8.2 1.5.9 2.3 1.7 2.8C10.4 8.3 11 5.6 12 3Z" />
+        <path d="M12 21v-2" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m8 10 4 4 4-4" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="11" height="12" rx="2" />
+        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 1 0-2.3 6.7" />
+        <path d="M20 4v7h-7" />
+      </symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24">
+        <path d="m5 7 5 5-5 5M12 17h7" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="M12 4 3 20h18L12 4Z" />
+        <path d="M12 10v4.2" />
+        <circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none" />
+      </symbol>
+    </svg>
+
+    <!-- ============================================================ -->
+    <!--  Topbar                                                      -->
+    <!-- ============================================================ -->
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="index.html" aria-label="WipeTracker — на главную">
+          <img class="brand-logo" src="img/logo.png" alt="WipeTracker" width="575" height="304" />
+        </a>
+
+        <nav class="topnav" aria-label="Разделы трекера">
+          <a class="topnav-link is-active" href="index.html" aria-current="page">
+            <span class="long">Официальные</span>
+            <span class="short">Офиц.</span>
+          </a>
+          <a class="topnav-link" href="modded.html">
+            <span class="long">Модифицированные</span>
+            <span class="short">Моддед</span>
+          </a>
+        </nav>
+
+        <div class="topbar-status" id="topbarStatus">
+          <span class="status-dot is-loading" id="statusDot"></span>
+          <span id="statusText">Загружаем данные…</span>
+        </div>
+
+        <div class="topbar-actions">
+          <a
+            class="support-link"
+            href="https://t.me/eclipsee666"
+            target="_blank"
+            rel="noreferrer"
+            title="Поддержка в Telegram — @eclipsee666"
+            aria-label="Поддержка в Telegram — @eclipsee666"
+          >
+            <svg><use href="#i-telegram" /></svg>
+            <span>Поддержка</span>
+          </a>
+          <button class="icon-btn" id="shareBtn" type="button" title="Скопировать сводку вайпов" aria-label="Скопировать сводку вайпов">
+            <svg><use href="#i-share" /></svg>
+          </button>
+          <button class="icon-btn" id="infoBtn" type="button" title="О данных и трекере" aria-label="О данных и трекере">
+            <svg><use href="#i-info" /></svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" type="button" title="Переключить на светлую тему" aria-label="Переключить на светлую тему">
+            <svg class="theme-icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="theme-icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- ========================================================== -->
+      <!--  Hero                                                      -->
+      <!-- ========================================================== -->
+      <section class="hero" id="hero">
+        <div class="hero-inner">
+          <span class="eyebrow"><b>WipeTracker</b> Официальные серверы Rust</span>
+          <h1 class="hero-title">Вайпы и карты официальных серверов Rust</h1>
+          <p class="hero-desc">
+            Rustafied, Rustoria, Rusty Moose, Rusticated, Rustopia и Facepunch. Ближайший вайп, тип
+            расписания, карта текущего вайпа, онлайн и команда подключения — в одном месте.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#servers">К серверам <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost" href="modded.html">Модифицированные серверы <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="hero-sign" aria-hidden="true">
+          <span class="hero-sign-label">Made by</span>
+          <span class="hero-sign-name">eclips333d</span>
+        </div>
+      </section>
+
+      <!-- Быстрая сводка -->
+      <section class="quick-stats" id="quickStats" aria-live="polite"></section>
+
+      <!-- ========================================================== -->
+      <!--  Ближайшие вайпы                                            -->
+      <!-- ========================================================== -->
+      <section class="wipe-feed" id="wipeFeed" aria-label="Ближайшие вайпы">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><b>01</b> Ближайшие вайпы</span>
+            <h2>Когда происходит вайп на серверах</h2>
+            <p class="section-note">
+              Нажми на день, чтобы отфильтровать список. Время — твоё локальное.
+            </p>
+          </div>
+        </div>
+        <div class="wipe-days" id="wipeDays"></div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!--  Серверы                                                    -->
+      <!-- ========================================================== -->
+      <section class="servers-section" id="servers" aria-label="Список серверов">
+        <div class="section-head servers-head">
+          <div>
+            <span class="eyebrow"><b>02</b> Трекер серверов</span>
+            <h2>Официальные серверы</h2>
+            <p class="section-note" id="serversNote">Загружаем данные…</p>
+          </div>
+          <span class="result-count" id="resultCount"></span>
+        </div>
+
+        <div class="filters" id="filters">
+          <div class="filters-top">
+            <div class="search-box">
+              <svg><use href="#i-search" /></svg>
+              <input
+                id="filterSearch"
+                type="search"
+                placeholder="Поиск: Rustafied, EU Main, Rustoria, Facepunch…"
+                autocomplete="off"
+                aria-label="Поиск по серверам"
+              />
+            </div>
+            <div class="sort-box">
+              <label for="sortSelect">Сортировка</label>
+              <span class="select-wrap">
+                <select id="sortSelect" aria-label="Сортировка серверов">
+                  <option value="online" selected>Больше онлайн</option>
+                  <option value="wipe">Сначала ближайший вайп</option>
+                  <option value="fresh">Сначала свежий вайп</option>
+                  <option value="name">По названию</option>
+                </select>
+                <svg><use href="#i-chevron" /></svg>
+              </span>
+            </div>
+            <button class="text-btn" id="resetFiltersBtn" type="button" hidden>
+              <svg><use href="#i-close" /></svg>
+              Сбросить фильтры
+            </button>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">Сеть</span>
+            <div class="chips" id="networkChips" role="group" aria-label="Фильтр по сети"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">Тип</span>
+            <div class="chips" id="typeChips" role="group" aria-label="Фильтр по типу вайпа"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">Регион</span>
+            <div class="chips" id="regionChips" role="group" aria-label="Фильтр по региону"></div>
+          </div>
+        </div>
+
+        <div class="server-grid" id="serverGrid" aria-live="polite"></div>
+
+        <div class="empty" id="serversEmpty" hidden>
+          <h3>Ничего не найдено</h3>
+          <p>Попробуй изменить запрос или сбросить фильтры — возможно, такой сервер не входит в выбранную сеть или день вайпа.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-reset-filters>Сбросить фильтры</button>
+        </div>
+
+        <div class="load-more-wrap" id="loadMoreWrap" hidden>
+          <button class="btn btn-ghost" id="loadMoreBtn" type="button">
+            Показать ещё <span id="loadMoreCount"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!--  Что внутри                                                 -->
+      <!-- ========================================================== -->
+      <section class="features-block" id="about">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><b>03</b> Как это работает</span>
+            <h2>Что внутри трекера</h2>
+          </div>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <span class="feature-num">01</span>
+            <h3>Карта текущего вайпа</h3>
+            <p>
+              На главной у сервера — название, дата следующего вайпа и онлайн. Открой карточку, чтобы
+              увидеть карту вайпа, seed, размер, крупные монументы, команду подключения и ссылку на RustMaps.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-num">02</span>
+            <h3>Тип и расписание</h3>
+            <p>
+              Фильтруй серверы по типу — ежемесячный, двухнедельный или еженедельный. В карточке
+              сервера видны тип, расписание и обратный отсчёт до следующего вайпа.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-num">03</span>
+            <h3>Честные данные</h3>
+            <p>
+              Списки, расписание и онлайн — из RustyWipe; seed, размер карты и connect — из Rustalyzer;
+              превью и монументы — из RustMaps. В шапке видно время обновления.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!--  Поддержка                                                 -->
+      <!-- ========================================================== -->
+      <section class="support-block" id="support">
+        <div class="support-card">
+          <div class="support-copy">
+            <span class="eyebrow"><b>04</b> Поддержка</span>
+            <h2>Нужна помощь?</h2>
+            <p>
+              Напиши в Telegram @eclipsee666, если что-то не работает или остались вопросы по трекеру.
+              Отвечу и помогу разобраться.
+            </p>
+          </div>
+          <a
+            class="btn btn-primary support-cta"
+            href="https://t.me/eclipsee666"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Написать в Telegram <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="footer-brand"><img class="brand-logo footer-logo" src="img/logo.png" alt="WipeTracker" width="575" height="304" /></span>
+        <span class="footer-muted">Трекер вайпов и карт серверов Rust · Доступ по подписке · Данные: RustyWipe, Rustalyzer, RustMaps</span>
+      </div>
+      <div class="footer-right">
+        <a class="footer-support" href="https://t.me/eclipsee666" target="_blank" rel="noreferrer">Поддержка · @eclipsee666</a>
+        <span class="footer-muted">Не связано с Facepunch Studios. Онлайн и расписание носят справочный характер.</span>
+      </div>
+    </footer>
+
+    <div class="modal" id="modal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="icon-btn modal-close" id="modalClose" type="button" title="Закрыть" aria-label="Закрыть">
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="servers-data.js?v=2.2.0"></script>
+    <script src="app.js?v=2.6.0"></script>
+  </body>
+</html>
