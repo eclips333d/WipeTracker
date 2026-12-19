@@ -931,6 +931,14 @@ async function main() {
     }
   }
 
+  // Защита от затирания данных: если RustyWipe не отдал списки (например, с GitHub Actions),
+  // прерываемся до запросов к Rustalyzer и до перезаписи public/servers-data.js.
+  if (rwRows.length < 50) {
+    throw new Error(
+      `RustyWipe не вернул список серверов (получено ${rwRows.length}) — источники недоступны. Файл данных не изменён.`
+    );
+  }
+
   /* 2. Rustalyzer: карты, seed, connect */
   console.log("\n[2/4] Rustalyzer: детали серверов и карты…");
   const rz = await buildRustalyzerEnrichment(nowMs);
@@ -1028,17 +1036,6 @@ async function main() {
     });
   }
 
-  // Чистим локальные превью карт, которые больше не используются в данных
-  try {
-    for (const f of fs.readdirSync(MAPS_DIR)) {
-      if (!/\.(webp|jpg|jpeg|png)$/i.test(f)) continue;
-      const id = f.replace(/\.[^.]+$/, "");
-      if (!usedThumbIds.has(id)) fs.unlinkSync(path.join(MAPS_DIR, f));
-    }
-  } catch (err) {
-    /* папки ещё нет — нечего чистить */
-  }
-
   // Совпадения для лога
   const matched = servers.filter((s) => s.rzId).length;
   const withMap = servers.filter((s) => s.map && s.map.thumb).length;
@@ -1103,6 +1100,25 @@ async function main() {
       if (n !== 0) return n;
       return b.players - a.players;
     });
+
+  // Повторная проверка перед записью: не даём затереть хорошие данные пустыми.
+  if (official.length < 50) {
+    throw new Error(
+      `Получено слишком мало официальных серверов (${official.length}) — источники недоступны. Файл данных не изменён.`
+    );
+  }
+
+  // Чистим локальные превью карт, которые больше не используются в данных
+  // (только после успешной сборки, чтобы не удалить карты при сбое источников).
+  try {
+    for (const f of fs.readdirSync(MAPS_DIR)) {
+      if (!/\.(webp|jpg|jpeg|png)$/i.test(f)) continue;
+      const id = f.replace(/\.[^.]+$/, "");
+      if (!usedThumbIds.has(id)) fs.unlinkSync(path.join(MAPS_DIR, f));
+    }
+  } catch (err) {
+    /* папки ещё нет — нечего чистить */
+  }
 
   // Сети, реально присутствующие в данных (для фильтра)
   const networks = {};
