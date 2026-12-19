@@ -1034,7 +1034,7 @@
     }
 
     const scheduleNote = IS_MODDED
-      ? "Расписание и онлайн собраны из RustyWipe на момент обновления данных. Владельцы моддедов могут менять время вайпа и рейты — проверяй название сервера и Discord проекта."
+      ? "Расписание и онлайн собраны из RustyWipe на момент обновления данных. Владельцы модифицированных серверов могут менять время вайпа и рейты — проверяй название сервера и Discord проекта."
       : "Время вайпа — по расписанию сети. В дни forced wipe (первый четверг месяца, 19:00 UTC) вайпают все официальные серверы; блюпринты на официальных сетях обычно сбрасываются вместе с forced wipe, если в названии не указано иное.";
 
     const mapTileValue = mapOk ? esc(mapMetaLabel(s)) : "нет данных";
@@ -1116,7 +1116,7 @@
     const stamp = fmtFullDate(GENERATED_AT);
     const scope = IS_MODDED ? "модифицированные серверы (Magic Rust, Mirage Rust)" : "официальные серверы (Rustafied, Rustoria, Rusty Moose, Rusticated, Rustopia, Facepunch)";
     const html = `<div class="modal-cover">
-        <span class="badge badge-live"><i></i>WIPETRACKER · ${IS_MODDED ? "МОДДЕД" : "ОФИЦИАЛЬНЫЕ"}</span>
+        <span class="badge badge-live"><i></i>WIPETRACKER · ${IS_MODDED ? "МОДИФИЦИРОВАННЫЕ" : "ОФИЦИАЛЬНЫЕ"}</span>
         <h2 id="modalTitle">О данных и трекере</h2>
         <p class="modal-sub">Как считается следующий вайп, откуда берутся карты и что значит тип сервера.</p>
       </div>
