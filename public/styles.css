@@ -1685,16 +1685,19 @@ html[data-theme="light"] .theme-icon-moon {
 }
 
 .detail-map {
-  height: 250px;
+  display: flex;
+  justify-content: center;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
   background: var(--img-placeholder);
 }
 
 .detail-map img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: 400px;
+  object-fit: contain;
+  object-position: center;
 }
 
 .detail-cover.no-map .detail-cover-content {
@@ -2272,8 +2275,8 @@ html[data-theme="light"] .theme-icon-moon {
     right: 10px;
   }
 
-  .detail-map {
-    height: 180px;
+  .detail-map img {
+    height: 300px;
   }
 
   .detail-cover-content {
