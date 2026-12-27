@@ -1,0 +1,1037 @@
+/* ------------------------------------------------------------------ */
+/*  WipeTracker Drops — оформление вкладки «Дропсы»                    */
+/*  Монохром, тонкие рамки, без цветных акцентов и размытий.           */
+/* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/*  Hero                                                               */
+/* ------------------------------------------------------------------ */
+
+.drops-hero .hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.drops-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+}
+
+.drops-hero-kicker {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.drops-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.drops-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.drops-chip svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.7;
+}
+
+.drops-chip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.drops-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Сводка (4 показателя)                                              */
+/* ------------------------------------------------------------------ */
+
+.drops-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Статусы                                                            */
+/* ------------------------------------------------------------------ */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--line-mid);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-badge i {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  background: currentColor;
+  animation: blink 1.3s infinite;
+}
+
+.status-badge.is-live {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--inverse-text);
+}
+
+.status-badge.is-upcoming {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.status-badge.is-ended {
+  border-color: var(--line-mid);
+  color: var(--faint);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Кампании Twitch                                                    */
+/* ------------------------------------------------------------------ */
+
+.campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.campaign-card {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.campaign-card:hover {
+  background: var(--surface-2);
+}
+
+.campaign-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.campaign-media {
+  position: relative;
+  width: 148px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--line-soft);
+  background: var(--img-placeholder);
+}
+
+.campaign-media.is-empty {
+  background-image: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 9px);
+}
+
+.campaign-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.campaign-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px 13px;
+}
+
+.campaign-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.campaign-kicker {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.campaign-progress {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.campaign-body h3 {
+  display: -webkit-box;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.28;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.campaign-desc {
+  display: -webkit-box;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.campaign-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.campaign-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.campaign-foot svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Поиск и вкладки ленты                                              */
+/* ------------------------------------------------------------------ */
+
+.drops-feed-head {
+  align-items: flex-end;
+}
+
+.drops-search {
+  flex: 0 1 280px;
+  min-width: 220px;
+}
+
+.drops-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.drops-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.drops-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-mid);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.drops-tab:hover {
+  border-color: var(--ink);
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.drops-tab.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--inverse-text);
+  font-weight: 600;
+}
+
+.tab-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  transition: opacity 0.2s;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Лента: карточки раундов                                            */
+/* ------------------------------------------------------------------ */
+
+.round-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.round-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.round-card:hover {
+  background: var(--surface-2);
+}
+
+.round-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.round-media {
+  position: relative;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--img-placeholder);
+}
+
+.round-media.is-empty {
+  background-image: repeating-linear-gradient(135deg, var(--hatch) 0 1px, transparent 1px 9px);
+}
+
+.round-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease);
+}
+
+.round-card:hover .round-media img {
+  transform: scale(1.035);
+}
+
+.round-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+}
+
+.round-badge .status-badge {
+  background: var(--surface);
+}
+
+.round-badge .status-badge.is-live {
+  background: var(--ink);
+}
+
+.round-new {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.round-skins {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 7px;
+  border: 1px solid var(--line-mid);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.round-skins svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.75;
+}
+
+.round-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  padding: 14px 16px 13px;
+}
+
+.round-kicker {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.round-body h3 {
+  display: -webkit-box;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.28;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.round-sub {
+  min-height: 18px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.42;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.round-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-date svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.round-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  display: block;
+  width: 46px;
+  height: 4px;
+  overflow: hidden;
+  background: var(--track);
+}
+
+.progress-track i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.progress-text {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.progress-text.is-done {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Модальное окно: шапка ивента                                       */
+/* ------------------------------------------------------------------ */
+
+.drop-cover {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.drop-cover-media {
+  height: 200px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--img-placeholder);
+}
+
+.drop-cover-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drop-cover-body {
+  padding: 16px 24px 16px;
+}
+
+.drop-cover-info .drop-cover-body {
+  padding-top: 22px;
+}
+
+.drop-cover-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 9px;
+}
+
+.drop-cover-kicker {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.drop-cover-body h2 {
+  padding-right: 44px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
+.drop-cover-sub {
+  max-width: 640px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.drop-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 24px;
+}
+
+.drop-modal-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Панель действий в модалке                                          */
+/* ------------------------------------------------------------------ */
+
+.drop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+
+.claimed-summary {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.claimed-summary strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.funpay-round-slot {
+  display: inline-flex;
+}
+
+.funpay-round-slot:empty {
+  display: none;
+}
+
+.funpay-round-btn {
+  border-color: var(--ink);
+}
+
+.funpay-round-btn strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.funpay-round-btn.is-loading {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.funpay-spinner {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--track);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: drops-spin 0.8s linear infinite;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 2px solid var(--track);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: drops-spin 0.8s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Награды                                                            */
+/* ------------------------------------------------------------------ */
+
+.rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.reward {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--field);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.reward:hover {
+  border-color: var(--line-mid);
+  background: var(--surface-2);
+}
+
+.reward.is-claimed {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.reward-thumb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  background: var(--img-placeholder);
+  color: var(--faint);
+}
+
+.reward-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s var(--ease);
+}
+
+.reward:hover .reward-thumb img {
+  transform: scale(1.05);
+}
+
+.reward.is-claimed .reward-thumb {
+  opacity: 0.65;
+}
+
+.reward-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.reward-kind {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.reward-info h4 {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reward-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.reward-meta svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.75;
+}
+
+.meta-sep {
+  color: var(--faint);
+}
+
+.reward-streamers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+.reward-streamers img {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-mid);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.reward-streamers span {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.claim-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-mid);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.claim-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.claim-toggle:hover {
+  border-color: var(--ink);
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.reward.is-claimed .claim-toggle {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--inverse-text);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Информация о дропсах                                               */
+/* ------------------------------------------------------------------ */
+
+.info-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--field);
+  cursor: pointer;
+}
+
+.info-toggle input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--ink);
+}
+
+.info-toggle span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.info-toggle strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.info-toggle em {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Анимации                                                           */
+/* ------------------------------------------------------------------ */
+
+@keyframes drops-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#dropsRefreshBtn.is-spinning svg {
+  animation: drops-spin 0.8s linear infinite;
+}
+
+#dropsRefreshBtn:disabled {
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Адаптив                                                            */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1000px) {
+  .round-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drops-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drops-stats .stat:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .drops-stats .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line-soft);
+  }
+}
+
+@media (max-width: 860px) {
+  .campaign-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rewards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .drops-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .drops-stats .stat + .stat,
+  .drops-stats .stat:nth-child(n + 3) {
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .drops-search {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .drops-tabs {
+    margin-right: calc(-1 * max(14px, env(safe-area-inset-right, 0px)));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+
+  .campaign-media {
+    width: 112px;
+  }
+
+  .round-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .drop-cover-media {
+    height: 160px;
+  }
+
+  .drop-cover-body {
+    padding: 14px 16px 14px;
+  }
+
+  .drop-cover-info .drop-cover-body {
+    padding-top: 18px;
+  }
+
+  .drop-modal-body {
+    padding: 12px 16px 18px;
+  }
+
+  .drop-toolbar {
+    padding: 9px 10px;
+  }
+
+  .drop-toolbar .claimed-summary {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+
+  .drop-toolbar .btn {
+    flex: 1 1 auto;
+  }
+
+  .reward {
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 9px;
+  }
+
+  .reward-thumb {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (max-width: 360px) {
+  .campaign-card {
+    flex-direction: column;
+  }
+
+  .campaign-media {
+    width: 100%;
+    height: 112px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+}

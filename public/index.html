@@ -46,7 +46,7 @@
         document.head.appendChild(s);
       })();
     </script>
-    <link rel="stylesheet" href="styles.css?v=2.11.0" />
+    <link rel="stylesheet" href="styles.css?v=2.15.0" />
   </head>
   <body data-page="official" id="top">
     <!-- ============================================================ -->
@@ -68,10 +68,6 @@
       <symbol id="i-telegram" viewBox="0 0 24 24">
         <path d="M21.4 4.4 3.1 11.5l5.4 2 2 5.7 3.1-4 4.6 3.3 3.2-14.1Z" />
         <path d="m8.5 13.5 9.4-6.3-7.4 7.3" />
-      </symbol>
-      <symbol id="i-share" viewBox="0 0 24 24">
-        <path d="M12 15V4M8 8l4-4 4 4" />
-        <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
       </symbol>
       <symbol id="i-info" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="9" />
@@ -168,6 +164,10 @@
             <span class="long">Модифицированные</span>
             <span class="short">Модиф.</span>
           </a>
+          <a class="topnav-link" href="drops.html">
+            <span class="long">Дропсы</span>
+            <span class="short">Дропсы</span>
+          </a>
         </nav>
 
         <div class="topbar-status" id="topbarStatus">
@@ -187,9 +187,6 @@
             <svg><use href="#i-telegram" /></svg>
             <span>Поддержка</span>
           </a>
-          <button class="icon-btn" id="shareBtn" type="button" title="Скопировать сводку вайпов" aria-label="Скопировать сводку вайпов">
-            <svg><use href="#i-share" /></svg>
-          </button>
           <button class="icon-btn" id="infoBtn" type="button" title="О данных и трекере" aria-label="О данных и трекере">
             <svg><use href="#i-info" /></svg>
           </button>
@@ -330,7 +327,7 @@
             <h3>Карта текущего вайпа</h3>
             <p>
               На главной у сервера — название, дата следующего вайпа и онлайн. Открой карточку, чтобы
-              увидеть карту вайпа, seed, размер, крупные монументы, команду подключения и ссылку на RustMaps.
+              увидеть карту вайпа, seed, размер мира и команду подключения.
             </p>
           </article>
           <article class="feature-card">
@@ -345,8 +342,7 @@
             <span class="feature-num">03</span>
             <h3>Честные данные</h3>
             <p>
-              Списки, расписание и онлайн — из RustyWipe; seed, размер карты и connect — из Rustalyzer;
-              превью и монументы — из RustMaps. В шапке видно время обновления.
+              Списки, расписание, онлайн, карты и connect — из RustLite. В шапке видно время обновления.
             </p>
           </article>
         </div>
@@ -380,7 +376,7 @@
     <footer class="footer">
       <div class="footer-left">
         <span class="footer-brand"><img class="brand-logo footer-logo" src="img/logo.png" alt="WipeTracker" width="575" height="304" /></span>
-        <span class="footer-muted">Трекер вайпов и карт серверов Rust · Доступ по подписке · Данные: RustyWipe, Rustalyzer, RustMaps</span>
+        <span class="footer-muted">Трекер вайпов и карт серверов Rust · Данные: RustLite</span>
       </div>
       <div class="footer-right">
         <a class="footer-support" href="https://t.me/eclipsee666" target="_blank" rel="noreferrer">Поддержка · @eclipsee666</a>
@@ -400,7 +396,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="servers-data.js?v=2.2.0"></script>
-    <script src="app.js?v=2.7.0"></script>
+    <script src="config.js?v=1"></script>
+    <script src="app.js?v=2.12.0"></script>
   </body>
 </html>

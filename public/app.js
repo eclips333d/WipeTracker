@@ -6,9 +6,14 @@
 (() => {
   "use strict";
 
-  const DATA = window.WIPETRACKER_DATA;
   const PAGE = document.body.dataset.page === "modded" ? "modded" : "official";
   const IS_MODDED = PAGE === "modded";
+  // Адрес API: пусто = тот же origin (сайт и API отдаёт server/server.js).
+  const API_BASE = String(window.WIPETRACKER_API || "").replace(/\/+$/, "");
+  // Статическая сборка для GitHub Pages: данные лежат рядом в servers-data.js,
+  // бэкенд и проверка подписки не нужны.
+  const STATIC_MODE = window.WIPETRACKER_STATIC === true;
+  const STATIC_BUILD = String(window.WIPETRACKER_STATIC_BUILD || "1");
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -387,12 +392,24 @@
     return Boolean(s && s.map && s.map.thumb);
   }
 
-  const DATA_OK = Boolean(DATA && Array.isArray(DATA[PAGE]));
-  const META = (DATA && DATA.meta) || {};
-  const NETWORKS_META = META.networks || {};
-  const DATASET = DATA_OK ? DATA[PAGE].slice() : [];
-  const SERVER_BY_ID = new Map(DATASET.map((s) => [s.id, s]));
-  const GENERATED_AT = Date.parse(META.generatedAt || "") || Date.now();
+  // Данные приходят с бэкенда только после проверки подписки (или для админов).
+  let DATA = null;
+  let DATA_OK = false;
+  let META = {};
+  let NETWORKS_META = {};
+  let DATASET = [];
+  let SERVER_BY_ID = new Map();
+  let GENERATED_AT = Date.now();
+
+  function applyData(raw) {
+    DATA = raw;
+    DATA_OK = Boolean(DATA && Array.isArray(DATA[PAGE]));
+    META = (DATA && DATA.meta) || {};
+    NETWORKS_META = META.networks || {};
+    DATASET = DATA_OK ? DATA[PAGE].slice() : [];
+    SERVER_BY_ID = new Map(DATASET.map((s) => [s.id, s]));
+    GENERATED_AT = Date.parse(META.generatedAt || "") || Date.now();
+  }
 
   const state = {
     search: "",
@@ -529,9 +546,7 @@
   }
 
   function noMapReason(s) {
-    if (s.network === "facepunch") return "Facepunch не публикует seed и размер карты";
-    if (s.network === "mirage-rust") return "Mirage Rust пока не публикует карту в открытом доступе";
-    return "seed и размер карты пока не проиндексированы";
+    return "RustLite пока не получил карту текущего вайпа — она появится при следующем обновлении";
   }
 
   function mapMetaLabel(s) {
@@ -1029,12 +1044,12 @@
     }
     if (s.sourceUrl && safeHref(s.sourceUrl)) {
       actions.push(
-        `<a class="btn btn-ghost btn-sm" href="${esc(safeHref(s.sourceUrl))}" target="_blank" rel="noreferrer">${icon("external")} Сервер на RustyWipe</a>`
+        `<a class="btn btn-ghost btn-sm" href="${esc(safeHref(s.sourceUrl))}" target="_blank" rel="noreferrer">${icon("external")} Открыть на RustLite</a>`
       );
     }
 
     const scheduleNote = IS_MODDED
-      ? "Расписание и онлайн собраны из RustyWipe на момент обновления данных. Владельцы модифицированных серверов могут менять время вайпа и рейты — проверяй название сервера и Discord проекта."
+      ? "Расписание и онлайн собраны из RustLite на момент обновления данных. Владельцы модифицированных серверов могут менять время вайпа и рейты — проверяй название сервера и Discord проекта."
       : "Время вайпа — по расписанию сети. В дни forced wipe (первый четверг месяца, 19:00 UTC) вайпают все официальные серверы; блюпринты на официальных сетях обычно сбрасываются вместе с forced wipe, если в названии не указано иное.";
 
     const mapTileValue = mapOk ? esc(mapMetaLabel(s)) : "нет данных";
@@ -1093,6 +1108,7 @@
           <p class="detail-sub">Данные собраны ${esc(fmtDateTimeShort(GENERATED_AT))} (твоё локальное время). Текущий онлайн может отличаться.</p>
         </div>
 
+        ${detailNotifyHTML(s)}
         ${monumentsHtml}
         ${connectHtml}
 
@@ -1128,18 +1144,25 @@
         </div>
         <div class="info-section">
           <h4>Карты и монументы</h4>
-          <p>На главной у каждого сервера показаны название, дата следующего вайпа и онлайн. Открой карточку сервера, чтобы увидеть карту текущего вайпа, seed, размер мира, крупные монументы (Outpost, Bandit Camp, Launch Site, харборы и другие) и команду подключения.</p>
-          <p>Превью карт хранятся на сайте, поэтому открываются быстро и не зависят от внешних сервисов. Полная интерактивная карта и статистика — по ссылке на RustMaps в карточке сервера.</p>
-          <p>Facepunch и Mirage Rust не публикуют seed и размер карты в открытых источниках, поэтому у таких серверов показывается заглушка «карта не опубликована». У некоторых серверов Rustafied, Rustoria и Magic Rust данные о карте появляются с задержкой после вайпа — они подтягиваются при следующем обновлении.</p>
+          <p>На главной у каждого сервера показаны название, дата следующего вайпа и онлайн. Открой карточку сервера, чтобы увидеть карту текущего вайпа, seed, размер мира и команду подключения.</p>
+          <p>Карта вайпа открывается прямо в карточке сервера. Если RustLite ещё не получил свежую карту после вайпа, показывается заглушка «карта не опубликована» — данные подтянутся при следующем обновлении.</p>
         </div>
         <div class="info-section">
           <h4>Источники и обновление</h4>
-          <p>Трекер собран для ${esc(scope)}. Списки серверов, тип расписания, даты вайпов и онлайн — из <strong>RustyWipe</strong>; seed, размер карты, монументы и команда подключения — из <strong>Rustalyzer</strong>; превью карт и монументы — из <strong>RustMaps</strong>.</p>
-          <p>Данные собраны <strong>${esc(stamp)}</strong> (время твоё локальное) и периодически обновляются. Онлайн указан на момент сбора и может отличаться от текущего.</p>
+          <p>Трекер собран для ${esc(scope)}. Списки серверов, тип расписания, даты вайпов, онлайн, карты и команда подключения — из <strong>RustLite</strong>.</p>
+          <p>${
+            STATIC_MODE
+              ? `Это статическая версия WipeTracker: данные собраны <strong>${esc(stamp)}</strong> (время твоё локальное) и обновляются при пересборке сайта. Онлайн указан на момент сбора и может отличаться от текущего.`
+              : `Данные собраны <strong>${esc(stamp)}</strong> (время твоё локальное) и периодически обновляются. Онлайн указан на момент сбора и может отличаться от текущего.`
+          }</p>
         </div>
         <div class="info-section">
           <h4>Важно</h4>
-          <p>WipeTracker — независимый сервис, <strong>не связанный с Facepunch Studios</strong>. Доступ к трекеру предоставляется по подписке. На модифицированных серверах расписание и рейты меняют владельцы проектов, поэтому перед игрой сверяйся с названием сервера и Discord.</p>
+          <p>WipeTracker — независимый сервис, <strong>не связанный с Facepunch Studios</strong>. ${
+            STATIC_MODE
+              ? "Это публичная статическая версия для GitHub Pages: она работает без сервера, а отметки «Забрано» хранятся только в этом браузере."
+              : "Доступ к трекеру предоставляется по подписке."
+          } На модифицированных серверах расписание и рейты меняют владельцы проектов, поэтому перед игрой сверяйся с названием сервера и Discord.</p>
         </div>
         <div class="modal-support">
           <div>
@@ -1150,35 +1173,6 @@
         </div>
       </div>`;
     openModal(html);
-  }
-
-  /* ------------------------------------------------------------------ */
-  /*  Шаринг                                                             */
-  /* ------------------------------------------------------------------ */
-
-  function buildShareText() {
-    const list = sortServers(filteredServers()).slice(0, 8);
-    if (!list.length) {
-      return `WipeTracker — трекер вайпов и карт ${IS_MODDED ? "модифицированных" : "официальных"} серверов Rust.`;
-    }
-    const total = filteredServers().length;
-    const lines = [
-      `WipeTracker · ${IS_MODDED ? "модифицированные" : "официальные"} серверы Rust — ближайшие вайпы`
-    ];
-    for (const s of list) {
-      lines.push(
-        `• ${s.name} — ${fmtWipeDate(s.nextWipe)} · ${typeInfo(s.type).label}${s.connect ? ` · ${s.connect}` : ""}`
-      );
-    }
-    if (total > list.length) lines.push(`…и ещё ${total - list.length}`);
-    lines.push("", location.href);
-    return lines.join("\n");
-  }
-
-  async function shareCurrent() {
-    const ok = await copyText(buildShareText());
-    haptic(ok ? "success" : "error");
-    toast(ok ? "Сводка скопирована в буфер обмена" : "Не удалось скопировать — попробуй ещё раз");
   }
 
   /* ------------------------------------------------------------------ */
@@ -1245,7 +1239,8 @@
 
     const note = $("#serversNote");
     if (note) {
-      note.textContent = `Данные собраны ${fmtDateTimeShort(GENERATED_AT)} (время твоё локальное) · ${fmt(DATASET.length)} ${plural(DATASET.length, ["сервер", "сервера", "серверов"])}, ${fmt(withMap)} с картой вайпа · источники: RustyWipe, Rustalyzer, RustMaps`;
+      const sourcesLabel = Array.isArray(META.sources) && META.sources.length ? META.sources.join(", ") : "RustLite API";
+      note.textContent = `Данные собраны ${fmtDateTimeShort(GENERATED_AT)} (время твоё локальное) · ${fmt(DATASET.length)} ${plural(DATASET.length, ["сервер", "сервера", "серверов"])}, ${fmt(withMap)} с картой вайпа · источник: ${sourcesLabel}`;
     }
   }
 
@@ -1261,7 +1256,7 @@
       if (text) text.textContent = "Данные не загружены";
     }
     const note = $("#serversNote");
-    if (note) note.textContent = "Файл servers-data.js не загружен или пуст. Запусти node scripts/update-data.js и обнови страницу.";
+    if (note) note.textContent = "Сервер не вернул данные серверов. Запусти node scripts/update-data.js на сервере и обнови страницу.";
     const stats = $("#quickStats");
     if (stats) stats.innerHTML = "";
     const feed = $("#wipeDays");
@@ -1378,6 +1373,20 @@
 
     /* Общие клики */
     document.addEventListener("click", async (e) => {
+      /* Кнопка «Проверить доступ» / «Повторить» на экране-заглушке */
+      const gateRetry = e.target.closest("[data-gate-retry]");
+      if (gateRetry) {
+        startAuthFlow();
+        return;
+      }
+
+      /* Кнопка «Сообщить о вайпе» / «Оповещение включено» в карточке сервера */
+      const notifyBtn = e.target.closest("[data-notify-toggle]");
+      if (notifyBtn) {
+        await toggleWipeNotify(notifyBtn.dataset.notifyToggle);
+        return;
+      }
+
       /* Внешние ссылки внутри Telegram открываем через нативный браузер Telegram */
       if (inTelegram()) {
         const link = e.target.closest("a[href]");
@@ -1421,8 +1430,6 @@
     });
 
     /* Шапка */
-    const shareBtn = $("#shareBtn");
-    if (shareBtn) shareBtn.addEventListener("click", shareCurrent);
     const infoBtn = $("#infoBtn");
     if (infoBtn) infoBtn.addEventListener("click", openInfo);
 
@@ -1441,16 +1448,288 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /*  Инициализация                                                      */
+  /*  Авторизация через Telegram и загрузка данных с бэкенда             */
   /* ------------------------------------------------------------------ */
 
-  function init() {
-    initTheme();
-    initTelegramIntegration();
+  let authToken = "";
+  let authUser = null;
+  let authAccess = null;
+  let authInFlight = false;
+  let appStarted = false;
+  let hiddenByGate = [];
+  let notifySubs = new Set(); // id серверов, по которым пользователь получает оповещения о вайпе
+
+  function apiUrl(path) {
+    return API_BASE + path;
+  }
+
+  function getInitData() {
+    try {
+      const tg = getTelegramWebApp();
+      return tg && tg.initData ? String(tg.initData) : "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function waitForTelegram(maxMs) {
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const check = () => {
+        const tg = getTelegramWebApp();
+        if ((tg && tg.initData) || Date.now() - started >= maxMs) {
+          resolve(tg);
+          return;
+        }
+        setTimeout(check, 80);
+      };
+      check();
+    });
+  }
+
+  async function apiFetch(path, options) {
+    const res = await fetch(apiUrl(path), options);
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (err) {
+      data = null;
+    }
+    return { status: res.status, ok: res.ok, data };
+  }
+
+  function restoreFromGate() {
+    const gate = document.getElementById("gate");
+    if (gate) gate.remove();
+    hiddenByGate.forEach((el) => {
+      el.hidden = false;
+    });
+    hiddenByGate = [];
+  }
+
+  function setStatusForGate(text, dotClass) {
+    const dot = $("#statusDot");
+    const label = $("#statusText");
+    if (dot) dot.className = dotClass;
+    if (label) label.textContent = text;
+  }
+
+  function renderGate(reason, access) {
+    const page = $(".page");
+    if (!page) return;
+    const existing = document.getElementById("gate");
+    if (existing) existing.remove();
+    else {
+      hiddenByGate = Array.from(page.children);
+      hiddenByGate.forEach((el) => {
+        el.hidden = true;
+      });
+    }
+
+    let title = "";
+    let text = "";
+    let actions = "";
+
+    if (reason === "no_telegram") {
+      title = "Открой WipeTracker в Telegram";
+      text =
+        "Трекер работает как Mini App внутри Telegram, а данные серверов доступны только подписчикам. Открой бота @WipeTracker_bot и нажми кнопку «Открыть WipeTracker».";
+      actions = `<a class="btn btn-primary" href="https://t.me/WipeTracker_bot" target="_blank" rel="noreferrer">Открыть бота @WipeTracker_bot</a>`;
+      setStatusForGate("Откройте в Telegram", "status-dot is-stale");
+    } else if (reason === "subscription") {
+      const expired = access && access.expiredAt;
+      title = "Нужна подписка";
+      text =
+        (expired ? `Подписка закончилась ${fmtWipeDate(expired)}. ` : "") +
+        "Доступ к данным серверов — по подписке: 150 ⭐ за 30 дней. Оформи или продли её в боте @WipeTracker_bot, затем нажми «Проверить доступ».";
+      actions = `<a class="btn btn-primary" href="https://t.me/WipeTracker_bot" target="_blank" rel="noreferrer">Оформить в @WipeTracker_bot</a><button class="btn btn-ghost" type="button" data-gate-retry>Проверить доступ</button>`;
+      setStatusForGate("Нужна подписка", "status-dot is-old");
+    } else if (reason === "telegram_failed") {
+      title = "Не удалось подключиться к Telegram";
+      text = "Переоткрой Mini App. Если не помогает — проверь интернет и нажми «Повторить».";
+      actions = `<button class="btn btn-primary" type="button" data-gate-retry>Повторить</button>`;
+      setStatusForGate("Нет связи с Telegram", "status-dot is-old");
+    } else if (reason === "expired" || reason === "auth_failed") {
+      title = "Сессия устарела";
+      text = "Переоткрой Mini App из Telegram или нажми «Повторить».";
+      actions = `<button class="btn btn-primary" type="button" data-gate-retry>Повторить</button>`;
+      setStatusForGate("Сессия устарела", "status-dot is-old");
+    } else {
+      title = "Нет связи с сервером";
+      text = "Не удалось связаться с сервером трекера. Проверь интернет и попробуй ещё раз.";
+      actions = `<button class="btn btn-primary" type="button" data-gate-retry>Повторить</button>`;
+      setStatusForGate("Нет связи с сервером", "status-dot is-old");
+    }
+
+    const gate = document.createElement("section");
+    gate.className = "gate";
+    gate.id = "gate";
+    gate.innerHTML = `<span class="eyebrow"><b>WipeTracker</b> Доступ к трекеру</span>
+      <h1>${esc(title)}</h1>
+      <p>${esc(text)}</p>
+      <div class="gate-actions">${actions}</div>
+      <p class="gate-note">Поддержка: @eclipsee666 · Доступ по подписке 150 ⭐ / 30 дней</p>`;
+    page.insertBefore(gate, page.firstChild);
+  }
+
+  async function loadDataAfterAuth() {
+    let resp;
+    try {
+      resp = await apiFetch("/api/data", { headers: { Authorization: `Bearer ${authToken}` } });
+    } catch (err) {
+      renderGate("network");
+      return;
+    }
+    if (resp.status === 401) {
+      renderGate("auth_failed");
+      return;
+    }
+    if (resp.status === 403) {
+      const access = (resp.data && resp.data.access) || authAccess || {};
+      renderGate("subscription", access);
+      return;
+    }
+    if (!resp.ok || !resp.data) {
+      renderGate("network");
+      return;
+    }
+    // Список серверов, по которым уже включены оповещения о вайпе
+    try {
+      const nResp = await apiFetch("/api/notify", { headers: { Authorization: `Bearer ${authToken}` } });
+      if (nResp.ok && nResp.data && Array.isArray(nResp.data.servers)) {
+        notifySubs = new Set(nResp.data.servers);
+      }
+    } catch (err) {
+      /* не критично: список оповещений подтянется при следующем открытии */
+    }
+    applyData(resp.data);
     if (!DATA_OK) {
+      restoreFromGate();
       renderNoData();
       return;
     }
+    restoreFromGate();
+    setupApp();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Оповещения о вайпе (кнопка в карточке сервера)                     */
+  /* ------------------------------------------------------------------ */
+
+  function notifyButtonHTML(serverId) {
+    const on = notifySubs.has(serverId);
+    return on
+      ? `<button class="btn btn-primary btn-sm btn-notify is-on" type="button" data-notify-toggle="${esc(serverId)}" aria-pressed="true">🔕 Оповещение включено</button>`
+      : `<button class="btn btn-ghost btn-sm btn-notify" type="button" data-notify-toggle="${esc(serverId)}" aria-pressed="false">🔔 Сообщить о вайпе</button>`;
+  }
+
+  function detailNotifyHTML(s) {
+    // В статической сборке нет бэкенда и бота-отправителя — блок не показываем.
+    if (STATIC_MODE) return "";
+    return `<div class="detail-notify">
+        <div>
+          <span class="eyebrow">Оповещение о вайпе</span>
+          <p class="detail-sub">Пришлю сообщение в Telegram, когда на этом сервере произойдёт вайп.</p>
+        </div>
+        ${notifyButtonHTML(s.id)}
+      </div>`;
+  }
+
+  async function toggleWipeNotify(serverId) {
+    if (!authToken || !serverId) return;
+    let resp;
+    try {
+      resp = await apiFetch("/api/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ serverId })
+      });
+    } catch (err) {
+      resp = null;
+    }
+    if (!resp) {
+      toast("Не удалось связаться с сервером — попробуй ещё раз");
+      return;
+    }
+    if (resp.status === 401) {
+      closeModal();
+      renderGate("auth_failed");
+      return;
+    }
+    if (resp.status === 403) {
+      const access = (resp.data && resp.data.access) || authAccess || {};
+      closeModal();
+      renderGate("subscription", access);
+      return;
+    }
+    if (!resp.ok || !resp.data || !resp.data.ok) {
+      toast("Не удалось изменить оповещение — попробуй ещё раз");
+      return;
+    }
+    if (Array.isArray(resp.data.servers)) notifySubs = new Set(resp.data.servers);
+    else if (resp.data.subscribed) notifySubs.add(serverId);
+    else notifySubs.delete(serverId);
+    const on = notifySubs.has(serverId);
+    $$("[data-notify-toggle]").forEach((el) => {
+      if (el.dataset.notifyToggle !== serverId) return;
+      el.classList.toggle("btn-primary", on);
+      el.classList.toggle("btn-ghost", !on);
+      el.classList.toggle("is-on", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+      el.textContent = on ? "🔕 Оповещение включено" : "🔔 Сообщить о вайпе";
+    });
+    haptic("success");
+    toast(on ? "Оповещение включено — напишу, когда сервер вайпнется" : "Оповещение отключено");
+  }
+
+  async function startAuthFlow() {
+    if (authInFlight) return;
+    authInFlight = true;
+    const gate = document.getElementById("gate");
+    if (gate) {
+      const retry = gate.querySelector("[data-gate-retry]");
+      if (retry) {
+        retry.disabled = true;
+        retry.textContent = "Проверяем…";
+      }
+    }
+    try {
+      if (TG_EXPECTED) await waitForTelegram(3500);
+      const initData = getInitData();
+      if (!initData) {
+        renderGate(TG_EXPECTED ? "telegram_failed" : "no_telegram");
+        return;
+      }
+      let auth;
+      try {
+        auth = await apiFetch("/api/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData })
+        });
+      } catch (err) {
+        renderGate("network");
+        return;
+      }
+      if (!auth.ok || !auth.data || !auth.data.ok) {
+        const code = auth.data && auth.data.error;
+        if (code === "init_data_expired") renderGate("expired");
+        else if (code === "invalid_init_data") renderGate("auth_failed");
+        else renderGate("network");
+        return;
+      }
+      authToken = auth.data.token;
+      authUser = auth.data.user || null;
+      authAccess = auth.data.access || null;
+      await loadDataAfterAuth();
+    } finally {
+      authInFlight = false;
+    }
+  }
+
+  function setupApp() {
+    if (appStarted) return;
+    appStarted = true;
 
     readUrlState();
 
@@ -1463,14 +1742,56 @@
     renderStatus();
     renderChips();
 
-    bindEvents();
-
     renderQuickStats();
     renderWipeFeed();
     renderGrid();
     tick();
 
     setInterval(tick, 1000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Инициализация                                                      */
+  /* ------------------------------------------------------------------ */
+
+  function init() {
+    initTheme();
+    initTelegramIntegration();
+    bindEvents();
+    if (STATIC_MODE) startStatic();
+    else startAuthFlow();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Статический режим (GitHub Pages): данные из servers-data.js        */
+  /* ------------------------------------------------------------------ */
+
+  function loadStaticScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = false;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Не удалось загрузить " + src));
+      document.head.appendChild(script);
+    });
+  }
+
+  async function startStatic() {
+    try {
+      await loadStaticScript(`servers-data.js?v=${encodeURIComponent(STATIC_BUILD)}`);
+    } catch (err) {
+      applyData(null);
+      renderNoData();
+      return;
+    }
+    applyData(window.WIPETRACKER_DATA || null);
+    if (!DATA_OK) {
+      renderNoData();
+      return;
+    }
+    restoreFromGate();
+    setupApp();
   }
 
   if (document.readyState === "loading") {

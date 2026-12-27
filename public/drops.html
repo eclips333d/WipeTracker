@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>WipeTracker — Twitch-дропсы Rust: раунды, награды и FunPay</title>
+    <meta
+      name="description"
+      content="Трекер Twitch-дропсов Rust: активные раунды и кампании, награды и время просмотра, отметки «Забрано», цены FunPay и история дропсов в одном месте."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WipeTracker — Twitch-дропсы Rust" />
+    <meta
+      property="og:description"
+      content="Что идёт и что анонсировано на Twitch для Rust: раунды дропсов, награды, отметки «Забрано» и цены FunPay."
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("wipetracker:theme") === "light") {
+            document.documentElement.dataset.theme = "light";
+          }
+        } catch (e) {}
+        // Telegram WebApp SDK грузим только при запуске внутри Telegram
+        var inTelegram = false;
+        try {
+          inTelegram = /tgWebApp/i.test(location.hash) || /telegram/i.test(document.referrer);
+        } catch (e) {}
+        if (!inTelegram) return;
+        window.__WT_TG_EXPECTED = true;
+        var s = document.createElement("script");
+        s.src = "https://telegram.org/js/telegram-web-app.js";
+        s.async = false;
+        s.onload = function () {
+          window.__WT_TG_LOADED = true;
+          window.dispatchEvent(new Event("wt:telegram-ready"));
+        };
+        document.head.appendChild(s);
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css?v=2.15.0" />
+    <link rel="stylesheet" href="drops.css?v=1.1.0" />
+  </head>
+  <body data-page="drops" id="top">
+    <!-- ============================================================ -->
+    <!--  SVG sprite                                                  -->
+    <!-- ============================================================ -->
+    <svg class="sprite" aria-hidden="true">
+      <symbol id="i-gift" viewBox="0 0 24 24">
+        <path d="M4 10h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V10Z" />
+        <path d="M3 7h18v3H3zM12 7v14" />
+        <path d="M12 7H8.5A2.5 2.5 0 1 1 11 4.5L12 7Zm0 0h3.5A2.5 2.5 0 1 0 13 4.5L12 7Z" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </symbol>
+      <symbol id="i-telegram" viewBox="0 0 24 24">
+        <path d="M21.4 4.4 3.1 11.5l5.4 2 2 5.7 3.1-4 4.6 3.3 3.2-14.1Z" />
+        <path d="m8.5 13.5 9.4-6.3-7.4 7.3" />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M20 11a8 8 0 1 0-2.3 6.7" />
+        <path d="M20 4v7h-7" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5.2" />
+        <circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="i-external" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-8.5 8.5" />
+        <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m4.5 12.5 5 5 10-11" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3.2 2" />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+        <path d="M3.5 10h17M8 3v4M16 3v4" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.4" />
+        <path d="M2.8 19a6.2 6.2 0 0 1 12.4 0" />
+        <path d="M16 5.2A3.3 3.3 0 0 1 16 11M18 19a6.2 6.2 0 0 0-2-4.4" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m8 10 4 4 4-4" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path d="M12 2.5 14 9l6.5 2-6.5 2L12 19.5 10 13l-6.5-2L10 9l2-6.5Z" />
+      </symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24">
+        <path d="M8 4h8v4a4 4 0 0 1-8 0V4Z" />
+        <path d="M8 5H4v2a4 4 0 0 0 4.5 3.9M16 5h4v2a4 4 0 0 1-4.5 3.9" />
+        <path d="M12 12v4M9 20h6M10 20v-2h4v2" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+    </svg>
+
+    <!-- ============================================================ -->
+    <!--  Topbar                                                      -->
+    <!-- ============================================================ -->
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand" href="index.html" aria-label="WipeTracker — на главную">
+          <img class="brand-logo" src="img/logo.png" alt="WipeTracker" width="575" height="304" />
+        </a>
+
+        <nav class="topnav" aria-label="Разделы трекера">
+          <a class="topnav-link" href="index.html">
+            <span class="long">Официальные</span>
+            <span class="short">Офиц.</span>
+          </a>
+          <a class="topnav-link" href="modded.html">
+            <span class="long">Модифицированные</span>
+            <span class="short">Модиф.</span>
+          </a>
+          <a class="topnav-link is-active" href="drops.html" aria-current="page">
+            <span class="long">Дропсы</span>
+            <span class="short">Дропсы</span>
+          </a>
+        </nav>
+
+        <div class="topbar-status" id="topbarStatus">
+          <span class="status-dot is-loading" id="statusDot"></span>
+          <span id="statusText">Загружаем дропсы…</span>
+        </div>
+
+        <div class="topbar-actions">
+          <a
+            class="support-link"
+            href="https://t.me/eclipsee666"
+            target="_blank"
+            rel="noreferrer"
+            title="Поддержка в Telegram — @eclipsee666"
+            aria-label="Поддержка в Telegram — @eclipsee666"
+          >
+            <svg><use href="#i-telegram" /></svg>
+            <span>Поддержка</span>
+          </a>
+          <button
+            class="icon-btn"
+            id="dropsRefreshBtn"
+            type="button"
+            title="Проверить дропсы сейчас"
+            aria-label="Проверить дропсы сейчас"
+          >
+            <svg><use href="#i-refresh" /></svg>
+          </button>
+          <button class="icon-btn" id="infoBtn" type="button" title="О дропсах и данных" aria-label="О дропсах и данных">
+            <svg><use href="#i-info" /></svg>
+          </button>
+          <button
+            class="icon-btn"
+            id="themeBtn"
+            type="button"
+            title="Переключить на светлую тему"
+            aria-label="Переключить на светлую тему"
+          >
+            <svg class="theme-icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="theme-icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- ========================================================== -->
+      <!--  Hero                                                      -->
+      <!-- ========================================================== -->
+      <section class="hero drops-hero" id="hero" aria-live="polite">
+        <div class="hero-inner">
+          <span class="eyebrow"><b>WipeTracker</b> Twitch Drops</span>
+          <h1 class="hero-title">Загружаем дропсы…</h1>
+          <p class="hero-desc">Смотрим, какие раунды и кампании Twitch Drops идут сейчас и что анонсировано для Rust.</p>
+        </div>
+        <div class="hero-sign" aria-hidden="true">
+          <span class="hero-sign-label">Made by</span>
+          <span class="hero-sign-name">eclips333d</span>
+        </div>
+      </section>
+
+      <!-- Быстрая сводка -->
+      <section class="quick-stats drops-stats" id="quickStats" aria-live="polite"></section>
+
+      <!-- ========================================================== -->
+      <!--  Официальные кампании                                      -->
+      <!-- ========================================================== -->
+      <section class="campaigns-block" id="campaignsBlock" hidden>
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><b>01</b> Официальные кампании</span>
+            <h2>Сейчас на Twitch</h2>
+            <p class="section-note">Активные и анонсированные кампании Twitch Drops для Rust, которых нет среди раундов.</p>
+          </div>
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://www.twitch.tv/drops/campaigns"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Все дропсы Twitch <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="campaign-grid" id="campaignGrid"></div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!--  Лента дропсов                                             -->
+      <!-- ========================================================== -->
+      <section class="feed-block" id="dropsFeed" aria-label="Лента дропсов">
+        <div class="section-head drops-feed-head">
+          <div>
+            <span class="eyebrow"><b>02</b> История и активные ивенты</span>
+            <h2>Лента дропсов Rust</h2>
+            <p class="section-note" id="feedNote">Все официальные раунды Twitch Drops</p>
+          </div>
+          <div class="search-box drops-search">
+            <svg><use href="#i-search" /></svg>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Поиск по ивентам и наградам…"
+              autocomplete="off"
+              aria-label="Поиск по дропсам"
+            />
+          </div>
+        </div>
+
+        <div class="drops-tabs" id="tabs" role="tablist" aria-label="Фильтр дропсов">
+          <button class="drops-tab is-active" data-tab="all" role="tab" aria-selected="true" type="button">Все</button>
+          <button class="drops-tab" data-tab="live" role="tab" aria-selected="false" type="button">
+            <i class="tab-dot" aria-hidden="true"></i>Идут сейчас
+          </button>
+          <button class="drops-tab" data-tab="upcoming" role="tab" aria-selected="false" type="button">Скоро</button>
+          <button class="drops-tab" data-tab="ended" role="tab" aria-selected="false" type="button">Завершённые</button>
+          <button class="drops-tab" data-tab="claimed" role="tab" aria-selected="false" type="button">Забрано</button>
+        </div>
+
+        <div class="round-grid" id="roundGrid" aria-live="polite"></div>
+
+        <div class="empty" id="emptyState" hidden>
+          <h3>Ничего не найдено</h3>
+          <p id="emptyText">Попробуй изменить фильтр или поисковый запрос.</p>
+        </div>
+
+        <div class="load-more-wrap">
+          <button class="btn btn-ghost" id="loadMoreBtn" type="button" hidden>
+            Показать ещё <span id="loadMoreCount" aria-hidden="true"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================== -->
+      <!--  Поддержка                                                 -->
+      <!-- ========================================================== -->
+      <section class="support-block" id="support">
+        <div class="support-card">
+          <div class="support-copy">
+            <span class="eyebrow"><b>03</b> Поддержка</span>
+            <h2>Есть вопрос или что-то сломалось?</h2>
+            <p>
+              Напиши в Telegram @eclipsee666, если дропсы не открываются, не сохраняются отметки
+              «Забрано» или нашёлся баг. Отвечу и помогу разобраться.
+            </p>
+          </div>
+          <a
+            class="btn btn-primary support-cta"
+            href="https://t.me/eclipsee666"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Написать в Telegram <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="footer-brand"><img class="brand-logo footer-logo" src="img/logo.png" alt="WipeTracker" width="575" height="304" /></span>
+        <span class="footer-muted">Трекер вайпов, карт и Twitch-дропсов Rust · Дропсы: DropsDB, Twitch, FunPay</span>
+      </div>
+      <div class="footer-right">
+        <a class="footer-support" href="https://t.me/eclipsee666" target="_blank" rel="noreferrer">Поддержка · @eclipsee666</a>
+        <span class="footer-muted">Не связано с Facepunch Studios и Twitch. Цены FunPay и наличие дропсов носят справочный характер.</span>
+      </div>
+    </footer>
+
+    <div class="modal" id="modal" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="icon-btn modal-close" id="modalClose" type="button" title="Закрыть" aria-label="Закрыть">
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <div id="modalContent"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="config.js?v=1"></script>
+    <script src="drops.js?v=1.2.0"></script>
+  </body>
+</html>
